@@ -945,6 +945,7 @@ var macCodePatches = []codePatch{
 var patchesByCache = map[string][]codePatch{
 	// Apple TV and HomeView use the GPU. Only generic cache preparation applies.
 	"547d8c2fd4093c43925b559e06c4c148": nil, // HomeAccessory17,1 24V669
+	"9f2932597354373bb548c731d18e0039": nil, // iPhone18,1 (iPhone 17 Pro) 24B156 — generic prep only until its codePatches exist
 	"ea61f97a47773ae1b13f1679d66c1aba": nil, // AppleTV14,1 24K312
 	"5d2c3c24243038ad87c8de1e45cab89c": watchCodePatches,
 	macCacheUUID:                       macCodePatches,

@@ -31,6 +31,28 @@ enum Device {
             new long[] {51588L, 8965061L, 2415919104L, 8388608000L},
             new long[] {14_487_942_246L, 6_388_701_698L, 10_000_000L, 10_000_000L, 300_000_000L},
             50_000_000_000L, 1170f / 2532f, 1170),
+    /**
+     * iPhone 17 Pro (iPhone18,1, board V53AP), A19 Pro (t8150, ARMv9.2-A). The same iOS build as
+     * the iPhone 14 (27.2.1 / 24B156), as iOS; its firmware is laid out as the phone's, OS cryptex
+     * and all. A second iPhone, so it keeps its root under files/p17pro/, not files/ itself.
+     */
+    PHONE17PRO("iPhone18,1", "iPhone 17 Pro", "iPhone", "iOS", "27.2.1", "24B156", "p17pro",
+            "https://updates.cdn-apple.com/2026FallFCS/3940ea4c-2d34-40fb-8b5e-1cce1534a75b/"
+                    + "iPhone18,1_27.2.1_24B156_Restore.ipsw",
+            13172760793L,
+            new String[] {
+                    "Firmware/all_flash/DeviceTree.v53ap.im4p",
+                    "141-08824-252.dmg",
+                    "141-10109-235.dmg.aea",
+                    "141-10549-223.dmg.aea"
+            },
+            // Packed (ZIP) sizes, as the download reads them. The App cryptex (141-08824-252.dmg)
+            // is the phone's own image and inflates to 16777216 bytes; the device tree is DEFLATE'd
+            // in this IPSW (inflates to 67309, see tools/fwprep/install.go).
+            new long[] {67253L, 8965061L, 2415919104L, 9261023232L},
+            // Progress-bar weights reused from the phone until a real install measures the A19's.
+            new long[] {14_487_942_246L, 6_388_701_698L, 10_000_000L, 10_000_000L, 300_000_000L},
+            50_000_000_000L, 1206f / 2622f, 1206),
     /** Apple Watch Series 9, 41 mm. Its firmware has no OS cryptex: the shared cache is on the System volume. */
     WATCH("Watch7,1", "Apple Watch Series 9", "Apple Watch", "watchOS", "27.2", "24S118", "watch",
             "https://updates.cdn-apple.com/2026FallFCS/fullrestores/142-48899/8300757E-0764-4393-ACB8-F3B486BF7D19/"
@@ -152,7 +174,7 @@ enum Device {
      * of the App Store's kind, and room for iDroid's own daemons, which are built for it.
      */
     boolean ios() {
-        return this == PHONE || this == PAD;
+        return this == PHONE || this == PHONE17PRO || this == PAD;
     }
 
     /** Whether the device runs tvOS, as an Apple TV and a HomeView do. */
@@ -200,7 +222,7 @@ enum Device {
      * from the nearest to it to the furthest.
      */
     static Device[] listed() {
-        return new Device[] {PHONE, PAD, MAC, WATCH, TV, HOMEVIEW};
+        return new Device[] {PHONE, PHONE17PRO, PAD, MAC, WATCH, TV, HOMEVIEW};
     }
 
     /** Whether this device's firmware is installed (Kernel.hasFirmware, for any device; makes no directory). */
