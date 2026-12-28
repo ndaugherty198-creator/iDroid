@@ -84,15 +84,28 @@ jobs:
   ios:
     needs: ios-kept
     if: needs.ios-kept.outputs.hit != 'true'
-    runs-on: xcode-27
-    timeout-minutes: 30
+    # FORK CHANGE: upstream uses its own self-hosted Mac (label `xcode-27`), which a fork does not
+    # have. GitHub-hosted macOS runners are free on public repos. This job runs once per fork to
+    # seed the `build/ios` cache; after that, port changes (kernel/fwprep/app/metal2vulkan) rebuild
+    # on the Linux `build` job and this job is skipped.
+    runs-on: macos-15
+    # Hosted Macs are slower than the pinned self-hosted one, and this job also builds the Metal
+    # bundles (Rust + Metal); 30 min was often too tight on a cold cache.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - name: Xcode
         run: |
-          DEVELOPER_DIR="/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          # Upstream pinned Xcode ${XCODE_VERSION} on its own Mac. A fork takes whatever Xcode the
+          # GitHub-hosted runner ships, so select the newest one installed rather than a fixed path.
+          # If the guest build later fails needing a newer iOS SDK than this runner has, that is the
+          # thing to fix (bump the runner image, or `maxim-lobanov/setup-xcode`) — see FORK-NOTES.md.
+          DEVELOPER_DIR="$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)/Contents/Developer"
+          [ -d "$DEVELOPER_DIR" ] || DEVELOPER_DIR="$(xcode-select -p)"
+          sudo xcode-select -s "$DEVELOPER_DIR"
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-          DEVELOPER_DIR="$DEVELOPER_DIR" xcrun --sdk iphoneos --show-sdk-version
+          echo "Using $DEVELOPER_DIR"
+          xcrun --sdk iphoneos --show-sdk-version
 
       # The Metal bundles are built from reims-vgpu's guest sources and gpu/bundle alone: kept by
       # themselves as well, so that a change to guest/ does not build them again.
